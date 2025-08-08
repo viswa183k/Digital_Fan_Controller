@@ -1,0 +1,52 @@
+// Digital Fan Controller using DHT11 and button
+
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+#define buttonPin 3
+#define fanPin 13
+
+DHT dht(DHTPIN, DHTTYPE);
+bool autoMode = true;
+
+void setup() {
+  pinMode(buttonPin, INPUT_PULLUP);
+  pinMode(fanPin, OUTPUT);
+  dht.begin();
+  Serial.begin(9600);
+  Serial.println("Digital Fan Controller Initialized");
+}
+
+void loop() {
+  if (digitalRead(buttonPin) == LOW) {
+    autoMode = !autoMode;
+    Serial.println(autoMode ? "Auto Mode ON" : "Auto Mode OFF");
+    delay(500); // Debounce delay
+  }
+
+  float temp = dht.readTemperature();
+  if (isnan(temp)) {
+    Serial.println("Failed to read temperature");
+    return;
+  }
+
+  Serial.print("Temp: ");
+  Serial.print(temp);
+  Serial.println(" °C");
+
+  if (autoMode) {
+    if (temp > 30) {
+      digitalWrite(fanPin, HIGH);
+      Serial.println("🌀 Fan ON (Auto)");
+    } else {
+      digitalWrite(fanPin, LOW);
+      Serial.println("Fan OFF (Auto)");
+    }
+  } else {
+    digitalWrite(fanPin, LOW);
+    Serial.println("Manual Mode - Fan OFF");
+  }
+
+  delay(2000);
+}
